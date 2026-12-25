@@ -1,0 +1,23 @@
+{
+  "colors": {"accent":"#1E8BFF","label":"#5CB4FF","track":"#12263F","value":"#FFFFFF"},
+  "pieces": [
+    {"type":"box","x":30,"y":36,"w":400,"h":196,"opacity":0.7},
+    {"type":"text","text":"CPU","x":50,"y":62,"size":22},
+    {"type":"data","sensor":"CPUTEMP","x":270,"y":48,"size":44,"align":"right"},
+    {"type":"data","sensor":"CPULOAD","x":424,"y":48,"size":44,"align":"right"},
+    {"type":"chart","sensor":"CPULOAD","x":52,"y":122,"w":356,"h":88,"max":100},
+    {"type":"box","x":30,"y":248,"w":400,"h":196,"opacity":0.7},
+    {"type":"text","text":"GPU","x":50,"y":274,"size":22},
+    {"type":"data","sensor":"GPUTEMP","x":270,"y":260,"size":44,"align":"right"},
+    {"type":"data","sensor":"GPULOAD","x":424,"y":260,"size":44,"align":"right"},
+    {"type":"chart","sensor":"GPULOAD","x":52,"y":334,"w":356,"h":88,"max":100},
+    {"type":"box","x":1510,"y":36,"w":380,"h":408,"opacity":0.7},
+    {"type":"text","text":"FPS","x":1540,"y":66,"size":24},
+    {"type":"data","sensor":"FPS","x":1884,"y":40,"size":104,"unit":false,"align":"right"},
+    {"type":"chart","sensor":"FPS","x":1534,"y":184,"w":332,"h":96,"max":180},
+    {"type":"text","text":"RAM","x":1530,"y":308,"size":20},
+    {"type":"data","sensor":"RAMLOAD","x":1874,"y":297,"size":36,"align":"right"},
+    {"type":"bar","sensor":"RAMLOAD","x":1606,"y":316,"w":130,"h":10},
+    {"type":"data","sensor":"TIME","x":1700,"y":362,"size":48,"sub":"h:m","align":"center"}
+  ]
+}

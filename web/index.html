@@ -1,0 +1,440 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TURZX theme builder</title>
+<link rel="icon" href="data:,">
+<style>
+  :root { color-scheme: dark; --bg: #0c0d10; --panel: #16181d; --line: #2b2f37; --text: #eceef2; --soft: #a3a9b5; --go: #ffd24a; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.45 "Segoe UI", system-ui, sans-serif; }
+  main, header { max-width: 1500px; margin: 0 auto; padding: 0 24px; }
+  header { display: flex; align-items: baseline; gap: 24px; padding-top: 20px; flex-wrap: wrap; }
+  h1, h2, h3 { font-family: Bahnschrift, "Segoe UI", sans-serif; font-weight: 600; margin: 0; }
+  h1 { font-size: 20px; } h2 { font-size: 26px; margin: 28px 0 4px; } h3 { font-size: 16px; margin-bottom: 10px; }
+  p { margin: 0 0 12px; } .soft, small { color: var(--soft); } small { font-size: 13px; }
+  [hidden] { display: none !important; }
+  button, input, select, textarea { font: inherit; color: inherit; background: #20242b; border: 1px solid var(--line); border-radius: 6px; padding: 7px 12px; }
+  button { cursor: pointer; } button:hover { border-color: #59606e; } button:disabled { opacity: .5; cursor: default; }
+  button.go { background: var(--go); border-color: var(--go); color: #1a1400; font-weight: 600; padding: 9px 20px; }
+  button.link { background: none; border: 0; padding: 0; text-decoration: underline; color: var(--soft); }
+  :focus-visible { outline: 2px solid var(--go); outline-offset: 2px; }
+  input[type=color] { padding: 2px; width: 46px; height: 32px; } input[type=range] { padding: 0; width: 100%; accent-color: var(--go); }
+  textarea { display: block; width: 100%; resize: vertical; margin-bottom: 10px; }
+  svg { display: block; width: 100%; background: #000; user-select: none; }
+  svg text { font-family: "Bahnschrift SemiBold", Bahnschrift; font-weight: 600; white-space: pre; }
+  .notice { background: #2a2410; border: 1px solid #6b5a1c; border-radius: 8px; padding: 14px 16px; margin: 16px 0; }
+  .notice form { display: flex; gap: 8px; } .notice input { flex: 1; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(520px, 1fr)); gap: 18px; margin: 14px 0 32px; }
+  .card { padding: 0; overflow: hidden; text-align: left; background: var(--panel); } .card span { display: flex; justify-content: space-between; padding: 9px 14px; }
+  .mine { position: relative; display: grid; } .mine .card span { padding-right: 96px; } .mine .delete { position: absolute; right: 8px; bottom: 6px; padding: 2px 12px; font-size: 13px; }
+  .bar { display: flex; gap: 12px; align-items: center; margin: 18px 0 14px; flex-wrap: wrap; } .bar .gap { flex: 1; }
+  #stage { border: 1px solid var(--line); border-radius: 4px; touch-action: none; }
+  #stage.drop { outline: 3px dashed var(--go); outline-offset: 3px; }
+  #stage g[data-i] { cursor: move; outline: none; }
+  .columns { display: grid; grid-template-columns: 1.1fr 1fr 1.5fr; gap: 18px; margin: 18px 0 40px; align-items: start; }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 16px; }
+  .columns > div > .panel + .panel { margin-top: 18px; }
+  .row { display: grid; grid-template-columns: 92px 1fr 40px; gap: 10px; align-items: center; margin-bottom: 9px; } .row select, .row input[type=text], .row input[type=number] { width: 100%; grid-column: 2 / 4; } .row input[type=checkbox] { justify-self: start; }
+  .colors { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .colors label { display: flex; gap: 10px; align-items: center; }
+  #sensors { max-height: 420px; overflow: auto; margin-top: 10px; } #sensors h4 { margin: 12px 0 5px; font-size: 13px; color: var(--soft); font-weight: 600; }
+  #sensors div { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; } #sensors button { text-align: left; cursor: grab; padding: 6px 10px; } #sensors small { display: block; line-height: 1.25; }
+  #shapes { margin-top: 12px; gap: 6px; } #shapes button { padding: 3px; flex: 1 1 54px; max-width: 76px; cursor: grab; } #shapes svg { background: none; pointer-events: none; } #shapes small + button ~ small { margin-left: 10px; }
+  #handle { cursor: nwse-resize; }
+  .tools { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  dialog { background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 10px; padding: 24px 28px; max-width: 560px; } dialog::backdrop { background: #000a; } dialog li { margin-bottom: 8px; }
+  #error { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); max-width: 760px; background: #4a1717; border: 1px solid #a33; border-radius: 8px; padding: 12px 16px; display: flex; gap: 16px; align-items: start; }
+  @media (max-width: 1000px) { .columns { grid-template-columns: 1fr; } .grid { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>TURZX theme builder</h1>
+  <small id="where" hidden>TURZX folder: <span id="folder"></span> <button class="link" id="change">Change</button></small>
+</header>
+<main>
+  <div class="notice" id="ask" hidden>
+    <p><strong>Where is TURZX installed?</strong> Right-click the TURZX icon, choose “Open file location”, then copy the address of that folder and paste it here.</p>
+    <form id="askForm"><input id="path" aria-label="TURZX folder" placeholder="C:\TURZX-V3.1.0-ENG"><button>Save</button></form>
+  </div>
+
+  <section id="home">
+    <h2>Make a theme</h2>
+    <p class="soft">Open an example, drop your own picture or video on it and create the theme. Moving things around is optional.</p>
+    <p>Or do it all your way: <button id="scratch">Start from scratch</button></p>
+    <div class="grid" id="examples"></div>
+    <div id="mine" hidden><h2>Your themes</h2><div class="grid" id="themes"></div></div>
+  </section>
+
+  <section id="editor" hidden>
+    <div class="bar">
+      <button id="back">All themes</button>
+      <button id="undo">Undo</button>
+      <span class="gap"></span>
+      <label>Theme name <input id="name" maxlength="40" autocomplete="off"></label>
+      <button class="go" id="create">Create theme</button>
+    </div>
+    <svg id="stage" viewBox="0 0 1920 480" role="group" aria-label="Theme"><g id="scene"></g><text id="hint" x="960" y="250" text-anchor="middle" font-size="34" fill="#6d7480" pointer-events="none">Drop a picture or a video here, and add what you want to see from the lists below</text><g id="pieces"></g><g id="guides" pointer-events="none"></g><g id="handle"></g></svg>
+    <svg width="0" height="0" style="position:absolute;width:0" aria-hidden="true"><linearGradient id="fadeOut"><stop stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><mask id="fade" maskContentUnits="objectBoundingBox"><rect width="1" height="1" fill="url(#fadeOut)"/></mask></svg>
+    <div class="tools" id="shapes"></div>
+    <div class="columns">
+      <div>
+        <div class="panel">
+          <h3>Your picture or video</h3>
+          <p>Drop a file on the screen above, or <button id="choose">Choose a file</button></p>
+          <input type="file" id="file" accept="image/*,video/*,.mkv" hidden>
+          <div class="row" id="positionRow" hidden><label for="position">Position</label><input type="range" id="position" min="0" max="1" step="0.01"></div>
+          <small id="sceneNote"></small>
+        </div>
+        <div class="panel">
+          <h3><label for="idea">No picture? Ask an AI</label></h3>
+          <textarea id="idea" rows="3" maxlength="2000" placeholder="A samurai in the rain under a red moon"></textarea>
+          <div class="tools"><button id="copyPrompt">Copy prompt</button><button id="paint">Create picture here</button></div>
+          <p style="margin-top:10px"><small id="ideaNote" role="status">Copy the prompt, paste it in any AI that makes pictures, such as ChatGPT or Gemini, and drop the result on the screen above.</small></p>
+          <div id="keyHelp" class="notice" hidden>
+            <p>To create pictures here you need an OpenRouter key. Your description goes to OpenRouter, which charges each picture to your account there.</p>
+            <p>The button opens a text file in Notepad. Paste your key after the = sign, save it, and press “Create picture here” again.</p>
+            <button id="openKey">Open the key file</button>
+          </div>
+        </div>
+        <div class="panel"><h3>Theme colors</h3><div class="colors" id="colors"></div></div>
+      </div>
+      <div class="panel"><h3 id="pieceTitle">Selected piece</h3><div id="piece"></div></div>
+      <div class="panel">
+        <h3>Add to the screen</h3>
+        <div class="tools">
+          <label>Show as <select id="as"><option value="data">Number</option><option value="bar">Bar</option><option value="ring">Ring</option><option value="chart">Chart</option></select></label>
+          <input id="search" type="search" placeholder="Find a sensor" aria-label="Find a sensor">
+          <button id="addText">Add text</button>
+        </div>
+        <div id="sensors"></div>
+      </div>
+    </div>
+  </section>
+</main>
+<dialog id="done">
+  <h2 style="margin-top:0">Theme created</h2>
+  <p>It is in TURZX as <strong id="doneName"></strong>. The app only sees new themes when it starts:</p>
+  <ol>
+    <li>Quit TURZX from its icon near the Windows clock. Closing the window with the X only hides it.</li>
+    <li>Open TURZX again.</li>
+    <li>Pick <strong id="doneName2"></strong> in the Themes list and press Run.</li>
+  </ol>
+  <form method="dialog"><button class="go">OK</button></form>
+</dialog>
+<div id="error" role="alert" hidden><span></span><button>Close</button></div>
+
+<script>
+const W = 1920, H = 480, PT = 4 / 3, ASCENT = 1626 / 2048; // points to pixels, and where the baseline of Bahnschrift sits
+const $ = id => document.getElementById(id), SVG = 'http://www.w3.org/2000/svg';
+const COLORS = { accent: '#E01224', label: '#FF2A3A', track: '#3A1518', value: '#FFFFFF' };
+const COLOR_NAMES = { accent: 'Lines and bars', label: 'Labels', track: 'Empty part of bars', value: 'Numbers' };
+const BLANK = 'examples/blank'; // only a black background
+const STYLES = { __proto__: null,
+  box: { __proto__: null, cut: 'Cut corners', round: 'Rounded', circle: 'Circle', thin: 'Thin', corners: 'Corners', title: 'Title bar', side: 'Side bar', none: 'No line' },
+  line: { __proto__: null, plain: 'Plain', glow: 'Glow', fade: 'Fades out', dashes: 'Dashes', start: 'Thick start', pointer: 'Pointer' },
+};
+let SENSORS = [], S = {};
+let theme, media, selected = -1, undo = [], opened, saved;
+
+// builds an element; children are always text nodes or elements, so a shared theme cannot inject HTML
+const make = (tag, attrs = {}, ...kids) => {
+  const e = ['svg', 'g', 'rect', 'text', 'polygon', 'polyline', 'circle', 'ellipse', 'image'].includes(tag) ? document.createElementNS(SVG, tag) : document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) k.startsWith('on') ? e[k] = v : e.setAttribute(k, v);
+  e.append(...kids); return e;
+};
+const api = async (path, options) => {
+  let r; try { r = await fetch(path, options); } catch { throw new Error('The builder is not answering. Is its black window still open?'); }
+  // the page is read from the disk, but the black window keeps the code it started with
+  if (r.status === 404 && path.startsWith('/api/')) throw new Error('The builder was updated while it was open. Close its black window, open start.cmd again and reload this page.');
+  const data = await r.json(); if (!r.ok) throw new Error(data.error); return data;
+};
+const post = (path, data) => api(path, { method: 'POST', body: data instanceof Blob ? data : JSON.stringify(data) });
+const fail = e => { $('error').firstChild.textContent = e.message; $('error').hidden = false; };
+const guard = f => async (...a) => { $('error').hidden = true; try { await f(...a); } catch (e) { fail(e); } };
+$('error').lastChild.onclick = () => $('error').hidden = true;
+
+// --- drawing: same rules as theme.ps1, which draws like the app
+const paint = (t, c, name) => { c ??= name; return t.colors?.[c] ?? COLORS[c] ?? c; };
+const sample = p => { const s = S[p.sensor]; return (s.subs?.[p.sub ?? s.sub] ?? s.value) + (p.unit === false ? '' : s.unit); };
+const GLOW = [[4.5, 40], [2.5, 80], [1, 255]]; // times the width of the line, opacity
+function drawPiece(p, t) {
+  const g = make('g'), { x, y, w, h } = p, part = S[p.sensor]?.part ?? 0;
+  const color = paint(t, p.color, { data: 'value', text: 'label' }[p.type] ?? 'accent'), back = paint(t, p.back, 'track');
+  if (p.type === 'box') {
+    const { style = 'cut' } = p, k = Math.min(22, w / 3, h / 3), x2 = x + w, y2 = y + h, at = { x, y, width: w, height: h };
+    const shape = more => style === 'cut' ? make('polygon', { points: `${x + k},${y} ${x2},${y} ${x2},${y2 - k} ${x2 - k},${y2} ${x},${y2} ${x},${y + k}`, ...more })
+      : style === 'circle' ? make('ellipse', { cx: x + w / 2, cy: y + h / 2, rx: w / 2, ry: h / 2, ...more }) : make('rect', { ...at, rx: ['round', 'none'].includes(style) ? k : 0, ...more });
+    const path = (points, stroke) => make('polyline', { points, fill: 'none', stroke, 'stroke-width': 4 });
+    g.append(shape({ fill: '#000', 'fill-opacity': p.opacity ?? .5 }));
+    for (const [n, o] of ['cut', 'round', 'circle'].includes(style) ? GLOW : ['thin', 'title'].includes(style) ? [[1, 255]] : []) g.append(shape({ fill: 'none', stroke: color, 'stroke-width': 2 * n, 'stroke-opacity': o / 255 }));
+    if (style === 'cut') {
+      const ax = Math.min(100, w - k), ay = Math.min(60, h - k);
+      g.append(path(`${x},${y + ay} ${x},${y + k} ${x + k},${y} ${x + ax},${y}`, '#fff'), path(`${x2},${y2 - ay} ${x2},${y2 - k} ${x2 - k},${y2} ${x2 - ax},${y2}`, '#fff'));
+    } else if (style === 'corners') {
+      const c = Math.min(40, w / 3, h / 3);
+      for (const [cx, cy, dx, dy] of [[x, y, c, c], [x2, y, -c, c], [x2, y2, -c, -c], [x, y2, c, -c]]) g.append(path(`${cx},${cy + dy} ${cx},${cy} ${cx + dx},${cy}`, color));
+    } else if (style === 'title') g.append(make('rect', { ...at, height: Math.min(44, h / 3), fill: color }));
+    else if (style === 'side') g.append(make('rect', { ...at, width: 8, fill: color }));
+  } else if (p.type === 'line') {
+    const { style = 'plain', thickness: thick = 3 } = p, k = Math.min(60, w / 3), drop = p.flip ? -k : k;
+    const line = (to, width, more) => make('polyline', { points: `0,0 ${to},0`, fill: 'none', stroke: color, 'stroke-width': width, ...more });
+    g.setAttribute('transform', `translate(${x} ${y}) rotate(${p.angle ?? 0})`);
+    if (style === 'glow') for (const [n, o] of GLOW) g.append(line(w, thick * n, { 'stroke-opacity': o / 255 }));
+    else if (style === 'fade') g.append(make('rect', { x: 0, y: -thick / 2, width: w, height: thick, fill: color, mask: 'url(#fade)' }));
+    else if (style === 'pointer') g.append(line(w, thick, { points: `0,0 ${w - k},0 ${w},${drop}` }), make('circle', { cx: w, cy: drop, r: 2 * thick + 2, fill: color }));
+    else g.append(line(w, thick, style === 'dashes' && { 'stroke-dasharray': `${4 * thick} ${3 * thick}` }), ...(style === 'start' ? [line(k, 3 * thick)] : []));
+    return make('g', {}, g);
+  } else if (p.type === 'bar') g.append(make('rect', { x, y, width: w, height: h, fill: back }), make('rect', { x, y, width: w * part, height: h, fill: color }));
+  else if (p.type === 'ring') {
+    const d = p.d, thick = p.thickness ?? 14, c = { cx: x + d / 2, cy: y + d / 2, r: (d - thick) / 2, fill: 'none', 'stroke-width': thick };
+    g.append(make('circle', { ...c, stroke: back }), make('circle', { ...c, stroke: color, pathLength: 100, 'stroke-dasharray': `${part * 100} 100`, transform: `rotate(-90 ${c.cx} ${c.cy})` }));
+  } else if (p.type === 'chart') {
+    const points = Array.from({ length: Math.max(1, Math.round(w / 10)) + 1 }, (_, i) => `${x + i * 10},${y + h * (.55 - .3 * Math.sin(i / 2.5))}`).join(' ');
+    g.append(make('rect', { x, y, width: w, height: h, fill: 'none', stroke: back }), make('polyline', { points, fill: 'none', stroke: color, 'stroke-width': 2 }));
+  } else {
+    // Windows leaves 1/6 of the font size as a margin on each side of the text
+    const px = p.size * PT, at = { left: [x + px / 6, 'start'], center: [x, 'middle'], right: [x - px / 6, 'end'] }[p.align ?? 'left'];
+    g.append(make('text', { x: at[0], y: y + px * ASCENT, 'text-anchor': at[1], 'font-size': px, fill: color }, p.type === 'text' ? p.text : sample(p)));
+  }
+  return g;
+}
+const LAYER = { box: 0, line: 1 }; // frames go under everything, then the lines
+const inOrder = t => t.pieces.map((p, i) => [p, i]).sort(([a], [b]) => (LAYER[a.type] ?? 2) - (LAYER[b.type] ?? 2));
+
+function drawScene() {
+  hint();
+  const { w = W, h = H } = media.size ?? {};
+  $('scene').replaceChildren(make('image', { href: media.url, width: w, height: h, x: (W - w) * media.position, y: (H - h) * media.position }));
+  $('positionRow').hidden = w <= W && h <= H; $('position').value = media.position;
+  $('sceneNote').textContent = media.video ? 'This one is a video. The screen above shows a single frame, and the theme plays it in a loop, without sound, up to 30 seconds.'
+    : 'Any size works: it fills the screen and the extra is cut off. The exact size is 1920 x 480.';
+}
+// an empty theme says what to do
+const hint = () => $('hint').toggleAttribute('hidden', theme.pieces.length > 0 || media.id !== BLANK);
+function draw() {
+  hint();
+  const focused = $('pieces').contains(document.activeElement);
+  $('pieces').replaceChildren(...inOrder(theme).map(([p, i]) => {
+    const g = drawPiece(p, theme); g.dataset.i = i; g.setAttribute('tabindex', 0); g.setAttribute('role', 'button'); g.setAttribute('aria-label', titleOf(p)); return g;
+  }));
+  for (const g of $('pieces').children) { // makes thin text easy to grab, and outlines the selected piece
+    const b = g.getBBox(), on = +g.dataset.i === selected;
+    const p = theme.pieces[g.dataset.i];
+    if (p.type === 'line') g.firstChild.append(make('polyline', { points: `0,0 ${p.w},0`, stroke: 'transparent', 'stroke-width': 36 })); // the box around a tilted line would cover other pieces
+    else g.prepend(make('rect', { x: b.x - 4, y: b.y - 4, width: b.width + 8, height: b.height + 8, fill: 'transparent' }));
+    if (on) { g.append(make('rect', { x: b.x - 6, y: b.y - 6, width: b.width + 12, height: b.height + 12, fill: 'none', stroke: '#ffd24a', 'stroke-width': 2, 'stroke-dasharray': '8 6' })); if (focused) g.focus(); }
+  }
+  const p = theme.pieces[selected], at = p && grip(p);
+  $('handle').replaceChildren(...(at ? [make('circle', { cx: at.x, cy: at.y, r: 13, fill: '#ffd24a', stroke: '#000', 'stroke-width': 3 })] : []));
+}
+// the point that changes the size of a piece: the end of a line, the lower right corner of the others
+function grip(p) {
+  if (p.size) { const b = $('pieces').querySelector(`[data-i="${selected}"] text`).getBBox(); return { x: b.x + b.width, y: b.y + b.height }; }
+  if (p.type === 'line') { const a = (p.angle ?? 0) * Math.PI / 180; return { x: p.x + p.w * Math.cos(a), y: p.y + p.w * Math.sin(a) }; }
+  return { x: p.x + (p.d ?? p.w), y: p.y + (p.d ?? p.h) };
+}
+function resize(p, to) {
+  const fit = (key, v) => { const [min, max] = LIMITS[p.type]?.[key] ?? LIMITS[key]; p[key] = Math.round(Math.min(max, Math.max(min, v))); }, dx = to.x - p.x, dy = to.y - p.y;
+  if (p.type === 'line') { // sticks to 0, 45, 90...
+    const a = Math.atan2(dy, dx) * 180 / Math.PI, near = Math.round(a / 45) * 45; p.angle = Math.round((Math.abs(a - near) < 4 ? near : a) + 360) % 360; fit('w', Math.hypot(dx, dy));
+  } else if (p.size) fit('size', p.size * dy / (grip(p).y - p.y)); else if (p.d) fit('d', Math.max(dx, dy)); else { fit('w', dx); fit('h', dy); }
+}
+const LIMITS = { size: [10, 200], w: [10, W], h: [4, H], d: [40, 460], thickness: [1, 20], box: { w: [30, W], h: [30, H] }, line: { w: [20, W] } };
+
+// --- changes: every finished gesture is one undo step
+const commit = () => { const now = JSON.stringify(theme); if (now !== undo.at(-1)) undo.push(now); $('undo').disabled = undo.length < 2; };
+$('undo').onclick = () => { undo.pop(); theme = JSON.parse(undo.at(-1)); selected = -1; refresh(); };
+const snapshot = () => JSON.stringify([theme, media.id, media.position]);
+const refresh = () => { draw(); panel(); colors(); commit(); };
+const titleOf = p => p.type === 'text' ? `Text: ${p.text}` : STYLES[p.type] ? `${p.type === 'box' ? 'Frame' : 'Line'}: ${STYLES[p.type][p.style] ?? Object.values(STYLES[p.type])[0]}` : S[p.sensor].name;
+
+const box = i => $('pieces').querySelector(`[data-i="${i}"]`).getBBox();
+const point = e => new DOMPoint(e.clientX, e.clientY).matrixTransform($('stage').getScreenCTM().inverse());
+const clamp = (v, max) => Math.round(Math.min(max, Math.max(0, v)));
+$('stage').onpointerdown = e => {
+  const end = e.target.closest('#handle') && theme.pieces[selected];
+  if (end) {
+    const from = point(e), at = grip(end); $('stage').setPointerCapture(e.pointerId);
+    $('stage').onpointermove = m => { const to = point(m); resize(end, { x: at.x + to.x - from.x, y: at.y + to.y - from.y }); draw(); };
+    $('stage').onpointerup = $('stage').onpointercancel = () => { $('stage').onpointermove = $('stage').onpointerup = null; panel(); commit(); };
+    return;
+  }
+  const g = e.target.closest('g[data-i]'); selected = g ? +g.dataset.i : -1;
+  if (!g) { draw(); return panel(); }
+  const from = point(e), p = theme.pieces[selected], b = box(selected);
+  // a frame carries what is inside it; Alt moves only the frame
+  const inside = i => { const c = box(i), x = c.x + c.width / 2, y = c.y + c.height / 2; return x > b.x && x < b.x + b.width && y > b.y && y < b.y + b.height; };
+  const moving = p.type === 'box' && !e.altKey ? theme.pieces.filter((q, i) => q === p || (q.type !== 'box' && inside(i))) : [p];
+  const start = moving.map(q => [q, q.x, q.y]);
+  $('stage').setPointerCapture(e.pointerId);
+  draw(); panel(); $('pieces').querySelector(`[data-i="${selected}"]`).focus({ preventScroll: true });
+  $('guides').replaceChildren(...[24, 456].map(y => make('rect', { x: 0, y, width: W, height: 1, fill: '#fff', 'fill-opacity': .6 })));
+  $('stage').onpointermove = m => { const to = point(m); for (const [q, x, y] of start) { q.x = clamp(x + to.x - from.x, W); q.y = clamp(y + to.y - from.y, H - 10); } draw(); };
+  $('stage').onpointerup = $('stage').onpointercancel = () => { $('stage').onpointermove = $('stage').onpointerup = null; $('guides').replaceChildren(); commit(); };
+};
+$('pieces').addEventListener('focusin', e => { const i = +e.target.dataset?.i; if (i >= 0 && i !== selected) { selected = i; draw(); panel(); } });
+$('stage').onkeydown = e => {
+  const p = theme.pieces[selected], step = e.shiftKey ? 10 : 1, d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
+  if (!p) return;
+  if (d) { p.x = clamp(p.x + d[0] * step, W); p.y = clamp(p.y + d[1] * step, H - 10); draw(); commit(); } else if (e.key === 'Delete' || e.key === 'Backspace') remove(); else return;
+  e.preventDefault();
+};
+onkeydown = e => { if (e.ctrlKey && e.key === 'z' && !$('editor').hidden && !e.target.matches('input, textarea') && undo.length > 1) { e.preventDefault(); $('undo').click(); } };
+const remove = () => { theme.pieces.splice(selected, 1); selected = -1; refresh(); };
+
+// --- panel of the selected piece
+const FIELDS = { data: ['sensor', 'sub', 'size', 'align', 'unit', 'color'], text: ['text', 'size', 'align', 'color'], bar: ['sensor', 'sub', 'w', 'h', 'color', 'back'],
+  ring: ['sensor', 'sub', 'd', 'thickness', 'color', 'back'], chart: ['sensor', 'sub', 'w', 'h', 'max', 'color', 'back'], box: ['style', 'w', 'h', 'opacity', 'color'], line: ['style', 'w', 'thickness', 'angle', 'flip', 'color'] };
+const accepts = (s, type) => type === 'data' || (type === 'chart' ? s.chart : s.bar);
+const groups = list => list.reduce((m, s) => m.set(s.group, [...(m.get(s.group) ?? []), s]), new Map());
+const topOf = s => ['%', '°'].includes(s.unit) ? 100 : Math.ceil(s.value / s.part);
+function panel() {
+  const p = theme.pieces[selected];
+  $('pieceTitle').textContent = p ? titleOf(p) : 'Selected piece';
+  if (!p) return $('piece').replaceChildren(make('p', { class: 'soft' }, 'Click something on the screen to change it. Drag to move it, or use the arrow keys. The yellow dot changes its size.'),
+    make('p', { class: 'soft' }, 'A frame carries what is inside it. Hold Alt to move only the frame.'));
+  const row = (label, input, out = '') => make('div', { class: 'row' }, make('label', { for: input.id }, label), input, out);
+  const live = f => e => { f(e.target); draw(); };
+  const range = (label, key, value = p[key], step = 1, [min, max] = LIMITS[p.type]?.[key] ?? LIMITS[key]) => {
+    const out = make('small', {}, value);
+    return row(label, make('input', { id: `f-${key}`, type: 'range', min, max, step, value, oninput: live(t => { p[key] = +t.value; out.textContent = t.value; }), onchange: commit }), out);
+  };
+  const pick = (label, key, options, value, then = refresh) => row(label, make('select', { id: `f-${key}`, onchange: e => then(e.target.value) },
+    ...options.map(([v, text]) => make('option', { value: v, ...(v === value && { selected: '' }) }, text))));
+  const color = (label, key, name) => row(label, make('input', { id: `f-${key}`, type: 'color', value: paint(theme, p[key], name), oninput: live(t => p[key] = t.value), onchange: commit }));
+  const s = S[p.sensor], build = {
+    sensor: () => {
+      const list = [...groups(SENSORS.filter(q => accepts(q, p.type)))].map(([g, all]) => make('optgroup', { label: g }, ...all.map(q => make('option', { value: q.id, ...(q === s && { selected: '' }) }, `${q.name} / ${q.pt}`))));
+      return row('Sensor', make('select', { id: 'f-sensor', onchange: e => { p.sensor = e.target.value; delete p.sub; if (p.type === 'chart') p.max = topOf(S[p.sensor]); refresh(); } }, ...list));
+    },
+    sub: () => s.subs ? pick('Format', 'sub', Object.entries(s.subs), p.sub ?? s.sub, v => { p.sub = v; refresh(); })
+      : s.group === 'Drives' ? row(s.id === 'DRVLOAD' ? 'Drive letter' : 'Drive number', make('input', { id: 'f-sub', type: 'text', maxlength: 2, value: p.sub ?? s.sub, onchange: e => { p.sub = e.target.value.replace(/[^a-z0-9]/gi, '').toUpperCase() || s.sub; refresh(); } })) : '',
+    text: () => row('Text', make('input', { id: 'f-text', type: 'text', value: p.text, oninput: live(t => p.text = t.value), onchange: commit })),
+    style: () => pick('Look', 'style', Object.entries(STYLES[p.type]), p.style ?? Object.keys(STYLES[p.type])[0], v => { p.style = v; refresh(); }),
+    size: () => range('Size', 'size'), w: () => range(p.type === 'line' ? 'Length' : 'Width', 'w'), h: () => range('Height', 'h'), d: () => range('Size', 'd'),
+    thickness: () => range('Thickness', 'thickness', p.thickness ?? (p.type === 'line' ? 3 : 14)), opacity: () => range('Darkness', 'opacity', p.opacity ?? .5, .05, [0, 1]), angle: () => range('Turn', 'angle', p.angle ?? 0, 5, [0, 355]),
+    flip: () => p.style === 'pointer' ? row('Other side', make('input', { id: 'f-flip', type: 'checkbox', ...(p.flip && { checked: '' }), onchange: e => { p.flip = e.target.checked; refresh(); } })) : '',
+    max: () => row('Top value', make('input', { id: 'f-max', type: 'number', min: 1, value: p.max ?? 100, onchange: e => { p.max = Math.max(1, +e.target.value || 100); refresh(); } })),
+    unit: () => s.unit ? row('Unit', make('input', { id: 'f-unit', type: 'checkbox', ...(p.unit !== false && { checked: '' }), onchange: e => { p.unit = e.target.checked; refresh(); } })) : '',
+    align: () => pick('Grows to', 'align', [['left', 'The right'], ['center', 'Both sides'], ['right', 'The left']], p.align ?? 'left', v => { // keeps the text where it is
+      const share = { left: 0, center: .5, right: 1 }, b = $('pieces').querySelector(`[data-i="${selected}"] text`).getBBox(), pad = p.size * PT / 6;
+      p.x = clamp(b.x - pad + share[v] * (b.width + 2 * pad), W); p.align = v; refresh();
+    }),
+    color: () => color('Color', 'color', { data: 'value', text: 'label' }[p.type] ?? 'accent'), back: () => color('Empty part', 'back', 'track'),
+  };
+  $('piece').replaceChildren(...FIELDS[p.type].map(f => build[f]()), ...(s?.note ? [make('p', { class: 'soft' }, s.note + '.')] : []), make('button', { onclick: remove }, 'Remove'));
+}
+function colors() {
+  $('colors').replaceChildren(...Object.entries(COLOR_NAMES).map(([k, name]) => make('label', {},
+    make('input', { type: 'color', value: paint(theme, k), oninput: e => { (theme.colors ??= {})[k] = e.target.value; draw(); }, onchange: () => { commit(); panel(); } }), name)));
+}
+
+// --- adding pieces
+const NEW = { line: () => ({ w: 320, thickness: 3 }), data: () => ({ size: 54 }), bar: () => ({ w: 200, h: 12 }), ring: () => ({ d: 140, thickness: 14 }), chart: s => ({ w: 300, h: 90, max: topOf(s) }), text: () => ({ text: 'TEXT', size: 26 }), box: style => ({ w: style === 'circle' ? 240 : 420, h: 240, opacity: .5 }) };
+// what: a sensor, or the look of a frame or line
+function add(type, what, at) {
+  const kind = STYLES[type] ? { style: what } : what ? { sensor: what } : {};
+  theme.pieces.push({ type, ...kind, x: 0, y: 0, ...NEW[type](S[what] ?? what) }); selected = theme.pieces.length - 1;
+  draw(); const p = theme.pieces[selected], b = box(selected); at ??= { x: W / 2, y: H / 2 };
+  p.x = clamp(at.x - b.x - b.width / 2, W); p.y = clamp(at.y - b.y - b.height / 2, H - 10); refresh();
+}
+$('addText').onclick = () => add('text');
+$('shapes').append(...Object.entries({ box: 'Frames', line: 'Lines' }).flatMap(([type, title]) => [make('small', {}, title), ...Object.entries(STYLES[type]).map(([style, name]) =>
+  make('button', { draggable: true, title: name, 'aria-label': `Add ${type === 'box' ? 'frame' : 'line'}: ${name}`, onclick: () => add(type, style), ondragstart: e => e.dataTransfer.setData('text/shape', `${type} ${style}`) },
+    make('svg', { viewBox: '0 0 220 130' }, drawPiece(type === 'box' ? { type, style, x: style === 'circle' ? 55 : 10, y: 10, w: style === 'circle' ? 110 : 200, h: 110 } : { type, style, x: 10, y: style === 'pointer' ? 35 : 65, w: 195, thickness: 6 }, { colors: { accent: '#c9d2e3' } }))))]));
+$('as').onchange = $('search').oninput = listSensors;
+function listSensors() {
+  const type = $('as').value, find = $('search').value.toLowerCase();
+  const list = SENSORS.filter(s => accepts(s, type) && `${s.name} ${s.pt} ${s.id}`.toLowerCase().includes(find));
+  $('sensors').replaceChildren(...[...groups(list)].flatMap(([g, all]) => [make('h4', {}, g), make('div', {}, ...all.map(s =>
+    make('button', { draggable: true, title: s.note ?? '', onclick: () => add(type, s.id), ondragstart: e => e.dataTransfer.setData('text/sensor', s.id) }, s.name, make('small', { lang: 'pt-BR' }, s.pt))))]),
+    ...(list.length ? [] : [make('p', { class: 'soft' }, 'No sensor with that name.')]));
+}
+
+// --- your picture or video
+const use = async ({ id, video }) => {
+  const url = `/${id}/frame.png`, img = new Image(); img.src = url; await img.decode();
+  media = { id, video, url, position: .5, size: { w: img.naturalWidth, h: img.naturalHeight } }; drawScene();
+};
+const upload = guard(async file => {
+  if (!file) return;
+  $('sceneNote').textContent = 'Reading your file...';
+  try { await use(await post('/api/upload', file)); } finally { drawScene(); }
+});
+$('choose').onclick = () => $('file').click();
+$('file').onchange = e => { upload(e.target.files[0]); e.target.value = ''; };
+$('position').oninput = e => { media.position = +e.target.value; drawScene(); };
+ondragover = e => { e.preventDefault(); $('stage').classList.toggle('drop', !$('editor').hidden && $('stage').contains(e.target)); };
+ondragleave = () => $('stage').classList.remove('drop');
+ondrop = e => { // a file dropped anywhere else must not replace the page
+  e.preventDefault(); $('stage').classList.remove('drop');
+  if ($('editor').hidden) return;
+  if (e.dataTransfer.files.length) return upload(e.dataTransfer.files[0]);
+  const id = e.dataTransfer.getData('text/sensor'); if (S[id] && $('stage').contains(e.target)) add($('as').value, id, point(e));
+  const [type, style] = e.dataTransfer.getData('text/shape').split(' '); if (STYLES[type]?.[style] && $('stage').contains(e.target)) add(type, style, point(e));
+};
+
+// --- a picture made by an AI
+const idea = () => { const text = $('idea').value.trim().replace(/\.+$/, ''); if (!text) { $('idea').focus(); throw new Error('Describe the picture first.'); } return text; };
+$('copyPrompt').onclick = guard(async () => {
+  const text = idea(), prompt = (await (await fetch('/scene-prompt.txt')).text()).trim().replace('{scene}', () => text);
+  // a chat may not have the 4:1 shape, and the extra is cut from the top and the bottom
+  await navigator.clipboard.writeText(`${prompt} If you cannot make a 4:1 picture, make the widest one you can and keep everything important in the middle third of its height.`);
+  $('ideaNote').textContent = 'Copied. Paste it in your AI, save the picture it makes and drop it on the screen above.';
+});
+$('paint').onclick = guard(async () => {
+  const scene = idea(), { key } = await api('/api/state');
+  $('keyHelp').hidden = key; if (!key) return;
+  $('paint').disabled = $('create').disabled = true; $('ideaNote').textContent = 'Creating the picture. It can take a minute...';
+  try {
+    const made = await post('/api/image', { scene }); await use(made);
+    $('ideaNote').textContent = 'Done. ' + (made.cost ? `This picture cost US$ ${made.cost.toFixed(3)} on your OpenRouter account. ` : '') + (made.file ? `It is saved as ${made.file} in the pictures folder of the builder. ` : '') + 'Press again for another one.';
+  } catch (e) { $('ideaNote').textContent = 'No picture this time.'; throw e; } finally { $('paint').disabled = $('create').disabled = false; }
+});
+$('openKey').onclick = guard(() => post('/api/key', {}));
+
+// --- creating
+$('create').onclick = guard(async () => {
+  const name = $('name').value.trim(), slug = name.normalize('NFD').replace(/\p{Mn}/gu, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  const { themes } = await api('/api/state');
+  if (`themes/${slug}` !== opened && themes.some(t => t.id === `themes/${slug}`) && !confirm(`You already have a theme called "${slug}". Replace it?`)) return;
+  $('create').disabled = true; $('create').textContent = media.video ? 'Creating, a video can take a minute...' : 'Creating...';
+  try {
+    const made = await post('/api/theme', { name, media: media.id, position: media.position, theme: JSON.stringify(theme, null, 2) });
+    opened = made.id; saved = snapshot(); $('doneName').textContent = $('doneName2').textContent = made.theme; $('done').showModal();
+  } finally { $('create').disabled = false; $('create').textContent = 'Create theme'; }
+});
+
+// --- start page
+const pretty = id => { const n = id.split('/')[1].replaceAll('-', ' '); return n[0].toUpperCase() + n.slice(1); };
+function edit(t, from, name) {
+  theme = structuredClone(t); media = { ...from, position: .5 }; opened = from.id; selected = -1; undo = [];
+  $('name').value = name; $('home').hidden = true; $('editor').hidden = false; saved = snapshot(); drawScene(); refresh(); listSensors(); scrollTo(0, 0);
+}
+$('scratch').onclick = () => edit({ colors: { ...COLORS }, pieces: [] }, { id: BLANK, video: false, url: `/${BLANK}/background.png` }, 'My theme');
+async function card({ id, video }) {
+  const t = await api(`/${id}/theme.json`), url = `/${id}/background.png`;
+  const show = make('svg', { viewBox: `0 0 ${W} ${H}` }, make('image', { href: url, width: W, height: H }), ...inOrder(t).map(([p]) => drawPiece(p, t)));
+  return make('button', { class: 'card', onclick: () => edit(t, { id, video, url }, pretty(id)) }, show, make('span', {}, pretty(id), make('small', {}, video ? 'Video' : 'Picture')));
+}
+const mine = async t => make('div', { class: 'mine' }, await card(t), make('button', { class: 'delete', 'aria-label': `Delete ${pretty(t.id)}`, onclick: guard(async () => {
+  if (!confirm(`Delete "${pretty(t.id)}" from here and from TURZX? It goes to the Recycle Bin.\n\nIf it is on your screen now, pick another theme in TURZX first. TURZX keeps showing the name in its list until you quit it and open it again.`)) return;
+  await post('/api/delete', { id: t.id }); await home();
+}) }, 'Delete'));
+const home = guard(async () => {
+  const { turzx, examples, themes } = await api('/api/state');
+  $('ask').hidden = !!turzx; $('where').hidden = !turzx; $('folder').textContent = $('path').value = turzx ?? '';
+  // a theme with a mistake in its file must not hide the others
+  const cards = async (list, build) => (await Promise.allSettled(list.map(build))).flatMap((r, i) => r.value ?? make('p', { class: 'notice' }, `${list[i].id}/theme.json could not be opened: ${r.reason.message}`));
+  $('examples').replaceChildren(...await cards(examples, card)); $('themes').replaceChildren(...await cards(themes, mine));
+  $('mine').hidden = !themes.length; $('home').hidden = false; $('editor').hidden = true;
+});
+$('back').onclick = () => { if (snapshot() === saved || confirm('Leave this theme? Changes that were not created will be lost.')) home(); };
+$('change').onclick = () => { $('ask').hidden = false; $('path').focus(); };
+$('askForm').onsubmit = guard(async e => { e.preventDefault(); const { turzx } = await post('/api/folder', { path: $('path').value }); $('ask').hidden = true; $('where').hidden = false; $('folder').textContent = turzx; });
+guard(async () => { SENSORS = await api('/sensors.json'); S = Object.fromEntries(SENSORS.map(s => [s.id, s])); await home(); })();
+</script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+# made on each PC
+/themes/
+/uploads/
+/pictures/
+/build/
+/backup/
+/settings.json
+/.env
+# only for whoever maintains the project
+/tests/
+# never share these: they are .NET objects that can run code, and they carry the paths of the PC that made them
+*.turtheme
